@@ -35,6 +35,7 @@ class RecentlyViewed extends BaseModule
                 __DIR__.'/I18n/*',
                 __DIR__.'/I18n/**/*',
                 __DIR__.'/Smarty',
+                __DIR__.'/Tests',
             ])
             ->autowire(true)
             ->autoconfigure(true);
