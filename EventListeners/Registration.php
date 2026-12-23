@@ -40,11 +40,13 @@ class Registration implements EventSubscriberInterface
     public function register(ControllerEvent $event)
     {
         $request = $event->getRequest();
-        $view = $request->attributes->get('view') ?? $request->query->get('view');
-        $productId = $request->attributes->get('product_id') ?? $request->query->get('product_id');
+        $query = $request->query->all();
+        $view = $request->attributes->get('view') ?? $query['view'] ?? null;
+        // Not query->get(), which refuses an array: PHP reads the `product.id[]` filter of the API as `product_id`.
+        $productId = $request->attributes->get('product_id') ?? $query['product_id'] ?? null;
 
         if (('product' === $view || 'product' === $request->attributes->get('_view'))
-            && null !== $productId
+            && \is_scalar($productId)
         ) {
             $this->recentlyViewedManager->add($productId, $request);
         }
