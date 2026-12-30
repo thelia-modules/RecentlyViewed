@@ -17,6 +17,9 @@ class RecentlyViewedManager
 {
     const RECENTLY_VIEWED_SESSION_NAME = 'recentlyviewed';
 
+    /** The product being viewed is in the list, with RecentlyViewed::MAX others. */
+    private const LENGTH = RecentlyViewed::MAX + 1;
+
     public function __construct(
         protected RequestStack $requestStack
     )
@@ -37,15 +40,15 @@ class RecentlyViewedManager
             return $this->save($productId);
         }
 
+        // A session may carry a longer list: it is cut first, for a product that leaves the list to come back as the
+        // latest one when it is viewed again.
+        if (count($recentlyViewed) > self::LENGTH) {
+            $this->setRecentlyViewed($this->latest($recentlyViewed));
+        }
+
         if ($this->isAlreadyRegister($productId)) {
             return false;
         }
-
-        if (count($recentlyViewed) <= RecentlyViewed::MAX) {
-            return $this->save($productId);
-        }
-
-        array_shift($recentlyViewed);
 
         return $this->save($productId);
     }
@@ -93,9 +96,17 @@ class RecentlyViewedManager
 
         $recentlyViewed[] = $productId;
 
-        $this->setRecentlyViewed($recentlyViewed);
+        $this->setRecentlyViewed($this->latest($recentlyViewed));
 
         return true;
+    }
+
+    /**
+     * The last products of the list, in the same order.
+     */
+    private function latest(array $recentlyViewed): array
+    {
+        return array_slice($recentlyViewed, -self::LENGTH);
     }
 
     /**
